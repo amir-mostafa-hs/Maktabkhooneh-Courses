@@ -1,4 +1,4 @@
-import { Ollama } from "ollama";
+// import { Ollama } from "ollama";
 
 async function runOllama() {
   const ollama = new Ollama();
@@ -38,20 +38,61 @@ async function runOllamaChat() {
 }
 // runOllamaChat();
 
-async function runOllamaStream() {
-  const ollama = new Ollama();
+// import ollama from "ollama";
 
+async function runOllamaStream() {
   try {
-    const response = await ollama.generate({
+    const response = await ollama.chat({
       model: "gemma3:4b",
-      prompt: "What is your name?",
+      messages: [{ role: "user", content: "What is your name?" }],
       stream: true,
     });
 
-    console.log(response.itr);
+    for await (const part of response) {
+      process.stdout.write(part.message.content);
+    }
+
+    console.log("End response\n");
   } catch (error) {
-    console.error("Error:", error);
+    console.error(error);
   }
 }
 
-runOllamaStream();
+// runOllamaStream();
+
+async function streamInBrowser() {
+  const response = await fetch("http://localhost:11434/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "gemma3:4b",
+      messages: [{ role: "user", content: "Hello!" }],
+      stream: true,
+    }),
+  });
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    const chunk = decoder.decode(value);
+    const lines = chunk.split("\n");
+
+    for (const line of lines) {
+      if (line.trim() === "") continue;
+      try {
+        const json = JSON.parse(line);
+        if (json.message && json.message.content) {
+          process.stdout.write(json.message.content);
+        }
+      } catch (e) {
+        console.error(error);
+      }
+    }
+  }
+}
+
+streamInBrowser();
