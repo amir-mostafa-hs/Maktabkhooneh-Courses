@@ -3,6 +3,7 @@
 # برای محاسبه مسافت بین دو نقطه در صفحه مختصات از فرمول مسافت اقلیدسی استفاده کنید:
 # distance = √((x₂ - x₁)² + (y₂ - y₁)²)
 
+# Your Answer:
 from math import pow, sqrt
 
 start_point = (0, 0)
